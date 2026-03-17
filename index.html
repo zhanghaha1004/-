@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高考专业性格测评</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4eaf5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* 开始页 */
+        .start-box {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .start-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 12px;
+        }
+        .start-desc {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 50px;
+        }
+        .start-btn, .restart-btn {
+            background: linear-gradient(90deg, #4A7BFC, #5A93FF);
+            color: #fff;
+            border: none;
+            padding: 16px 50px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(74,123,252,0.2);
+            transition: all 0.3s;
+        }
+        .start-btn:hover, .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(74,123,252,0.25);
+        }
+
+        /* 答题页 */
+        .test-box {
+            display: none;
+            padding: 30px 0;
+        }
+        .progress {
+            text-align: center;
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 30px;
+        }
+        .question-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .question {
+            font-size: 20px;
+            line-height: 1.6;
+            text-align: center;
+            color: #222;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .option {
+            background: #fff;
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option:hover {
+            background: #edf2ff;
+            transform: scale(1.02);
+        }
+
+        /* 结果页 */
+        .result-box {
+            display: none;
+            padding: 20px 0;
+        }
+        .result-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
+        .result-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 10px;
+        }
+        .type-name {
+            text-align: center;
+            font-size: 24px;
+            color: #4A7BFC;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .result-desc {
+            text-align: center;
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 16px;
+            padding-left: 12px;
+            border-left: 4px solid #4A7BFC;
+        }
+
+        .major-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .major-item {
+            background: #f4f7ff;
+            color: #4A7BFC;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .job-box {
+            background: #f9fafb;
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .job-item {
+            margin-bottom: 14px;
+        }
+        .job-name {
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 6px;
+        }
+        .job-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .restart-wrap {
+            text-align: center;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 开始页 -->
+    <div class="start-box" id="startBox">
+        <div class="start-title">高考专业性格测评</div>
+        <div class="start-desc">根据你的性格，推荐最适合的大学专业 & 职业方向</div>
+        <button class="start-btn" onclick="startTest()">开始测评</button>
+    </div>
+
+    <!-- 答题页 -->
+    <div class="test-box" id="testBox">
+        <div class="progress" id="progress"></div>
+        <div class="question-card">
+            <div class="question" id="question"></div>
+        </div>
+        <div class="options">
+            <div class="option" onclick="selectScore(1)">非常不符合</div>
+            <div class="option" onclick="selectScore(2)">不太符合</div>
+            <div class="option" onclick="selectScore(3)">一般</div>
+            <div class="option" onclick="selectScore(4)">比较符合</div>
+            <div class="option" onclick="selectScore(5)">非常符合</div>
+        </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div class="result-box" id="resultBox">
+        <div class="result-card">
+            <div class="result-title">你的测评报告</div>
+            <div class="type-name" id="typeName"></div>
+            <div class="result-desc" id="resultDesc"></div>
+
+            <div class="section">
+                <div class="section-title">适合专业</div>
+                <div class="major-list" id="majorList"></div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">就业方向 & 前景</div>
+                <div class="job-box" id="jobBox"></div>
+            </div>
+
+            <div class="restart-wrap">
+                <button class="restart-btn" onclick="restart()">重新测评</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const questions = [
+    { title: "我更喜欢和人交流而不是独自做事", type: "A" },
+    { title: "我在人群中感到能量提升", type: "A" },
+    { title: "别人遇到问题，我习惯主动帮助", type: "A" },
+    { title: "我能轻松表达自己的观点", type: "A" },
+    { title: "团队活动我总是积极参与", type: "A" },
+    { title: "我更愿意选择需要沟通协作的工作", type: "A" },
+
+    { title: "我对数学、物理等抽象逻辑感兴趣", type: "B" },
+    { title: "我更喜欢分析问题、找因果", type: "B" },
+    { title: "我习惯用理性判断而不是感性", type: "B" },
+    { title: "我喜欢研究为什么", type: "B" },
+    { title: "我愿意长时间做深度思考类任务", type: "B" },
+    { title: "我对数据、图表敏感", type: "B" },
+
+    { title: "我喜欢修理、搭建、操作类活动", type: "C" },
+    { title: "我愿意亲手做实验而不是只看书", type: "C" },
+    { title: "我喜欢机械、结构、操作界面类事物", type: "C" },
+    { title: "我喜欢户外或现场执行类工作", type: "C" },
+
+    { title: "我对艺术、设计、写作有兴趣", type: "D" },
+    { title: "我喜欢表达独特观点", type: "D" },
+    { title: "我脑子里经常冒出新想法", type: "D" },
+    { title: "我对视觉、音乐、文学有敏锐感受", type: "D" },
+
+    { title: "我喜欢有计划、有流程的工作", type: "E" },
+    { title: "我擅长整理信息、归类、做文档", type: "E" },
+    { title: "我不喜欢混乱或无规则的环境", type: "E" },
+    { title: "我对法律、制度、规范敏感", type: "E" },
+
+    { title: "我愿意尝试新鲜事物", type: "F" },
+    { title: "我接受不确定性", type: "F" },
+    { title: "我喜欢挑战压力大但回报高的职业", type: "F" },
+    { title: "我偏好安稳、节奏固定的生活", type: "F" },
+    { title: "我能接受频繁变化的工作内容", type: "F" },
+    { title: "我更在乎职业发展空间而非稳定", type: "F" },
+];
+
+const typeConfig = {
+    A: {
+        name: "社交主导型",
+        desc: "擅长沟通表达、共情力强，喜欢与人打交道，适合服务、传播、教育类方向。",
+        majors: ["新闻传播学","法学","教育学","市场营销","心理学","公共管理"],
+        jobs: [
+            {name:"记者/新媒体编辑", desc:"负责内容创作、采访、传播，适合表达能力强的人。"},
+            {name:"教师/培训师", desc:"稳定、有成就感，适合耐心、善于讲解的人。"},
+            {name:"人力资源/公关", desc:"负责协调、沟通、品牌维护，社交属性强。"},
+            {name:"心理咨询师", desc:"帮助他人解决情绪与心理问题，需求持续增长。"}
+        ]
+    },
+    B: {
+        name: "逻辑主导型",
+        desc: "思维严谨、理性、擅长分析推理，对数字和规律敏感，适合理工、技术、研究类方向。",
+        majors: ["计算机科学与技术","数学","物理学","统计学","金融工程","电子信息"],
+        jobs: [
+            {name:"程序员/软件开发", desc:"市场需求大、薪资高，适合逻辑强、能沉下心的人。"},
+            {name:"数据分析师/算法", desc:"互联网、金融核心岗位，发展空间极大。"},
+            {name:"科研/工程师", desc:"走学术或技术路线，专业性强、不可替代性高。"},
+            {name:"金融分析师", desc:"在银行、证券、基金公司从事分析与决策工作。"}
+        ]
+    },
+    C: {
+        name: "实操主导型",
+        desc: "动手能力强、喜欢实操、不喜欢空谈理论，适合工程、技术、现场执行类方向。",
+        majors: ["机械工程","土木工程","自动化","医学技术","软件工程","电气工程"],
+        jobs: [
+            {name:"工程师（机械/电气/自动化）", desc:"实业刚需，越老越吃香，就业稳定。"},
+            {name:"建筑/造价/施工管理", desc:"基建行业核心岗位，需求稳定。"},
+            {name:"医疗技师/检验", desc:"医院刚需，工作稳定、社会地位高。"},
+            {name:"嵌入式/硬件开发", desc:"智能制造、物联网风口，薪资可观。"}
+        ]
+    },
+    D: {
+        name: "创意主导型",
+        desc: "想象力丰富、审美敏锐、喜欢新鲜与独特，适合设计、艺术、创作、传媒类方向。",
+        majors: ["视觉传达设计","影视制作","广告学","数字媒体艺术","汉语言文学","动画"],
+        jobs: [
+            {name:"UI/平面/室内设计师", desc:"互联网、地产、品牌都需要，创意变现直接。"},
+            {name:"摄影师/剪辑/编导", desc:"短视频时代需求量极大，自由职业选择多。"},
+            {name:"文案/策划/创意", desc:"广告、新媒体、品牌核心岗位。"},
+            {name:"作家/自媒体/艺术创作", desc:"适合长期发展，可打造个人IP。"}
+        ]
+    },
+    E: {
+        name: "秩序主导型",
+        desc: "做事严谨、有条理、重视规则与稳定，适合财务、法律、行政、管理类稳定方向。",
+        majors: ["会计学","财务管理","法学","行政管理","档案学","税务"],
+        jobs: [
+            {name:"会计/财务/审计", desc:"所有企业必备，越资深越值钱。"},
+            {name:"律师/法务", desc:"专业性极强，社会地位高、收入上限高。"},
+            {name:"公务员/行政/文职", desc:"稳定、福利好，适合追求安全感的人。"},
+            {name:"风控/合规/档案管理", desc:"体制内与大企业刚需，压力适中。"}
+        ]
+    },
+    F: {
+        name: "冒险挑战型",
+        desc: "敢闯敢拼、喜欢变化、追求成长与收益，适合商业、经济、市场、创业类方向。",
+        majors: ["经济学","工商管理","国际贸易","市场营销","电子商务"],
+        jobs: [
+            {name:"产品/运营/市场", desc:"互联网核心岗位，成长快、晋升空间大。"},
+            {name:"销售/商务/管理", desc:"上限极高，适合敢拼、沟通强的人。"},
+            {name:"创业/项目操盘", desc:"适合有野心、能承受压力的人。"},
+            {name:"投资/贸易/跨境电商", desc:"全球化风口，机会多、回报高。"}
+        ]
+    }
+};
+
+let currentIndex = 0;
+let score = { A:0, B:0, C:0, D:0, E:0, F:0 };
+
+const startBox = document.getElementById('startBox');
+const testBox = document.getElementById('testBox');
+const resultBox = document.getElementById('resultBox');
+const question = document.getElementById('question');
+const progress = document.getElementById('progress');
+const typeName = document.getElementById('typeName');
+const resultDesc = document.getElementById('resultDesc');
+const majorList = document.getElementById('majorList');
+const jobBox = document.getElementById('jobBox');
+
+function startTest() {
+    startBox.style.display = 'none';
+    testBox.style.display = 'block';
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = questions[currentIndex];
+    question.innerText = q.title;
+    progress.innerText = `第 ${currentIndex+1} 题 / 共 ${questions.length} 题`;
+}
+
+function selectScore(s) {
+    const type = questions[currentIndex].type;
+    score[type] += s;
+    currentIndex++;
+    if (currentIndex >= questions.length) {
+        getResult();
+    } else {
+        renderQuestion();
+    }
+}
+
+function getResult() {
+    testBox.style.display = 'none';
+    resultBox.style.display = 'block';
+
+    const maxVal = Math.max(score.A, score.B, score.C, score.D, score.E, score.F);
+    const maxType = Object.entries(score).find(([k,v])=>v===maxVal)[0];
+    const data = typeConfig[maxType];
+
+    typeName.innerText = data.name;
+    resultDesc.innerText = data.desc;
+
+    majorList.innerHTML = data.majors.map(m => `<div class="major-item">${m}</div>`).join('');
+
+    jobBox.innerHTML = data.jobs.map(j => `
+        <div class="job-item">
+            <div class="job-name">${j.name}</div>
+            <div class="job-desc">${j.desc}</div>
+        </div>
+    `).join('');
+}
+
+function restart() {
+    currentIndex = 0;
+    score = { A:0, B:0, C:0, D:0, E:0, F:0 };
+    resultBox.style.display = 'none';
+    startBox.style.display = 'block';
+}
+</script>
+</body>
+</html>
